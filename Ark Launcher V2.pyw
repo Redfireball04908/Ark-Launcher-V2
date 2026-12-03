@@ -859,7 +859,7 @@ class DiscordConnection:
 
     def main_menu(self):
         if self.test_connection() == True:
-            self.rpc.update(state = "Im Hauptmenü", start = time.time())
+            self.rpc.update(state = "Im Hauptmenü", start = time.time(), buttons = [{"label": "Download", "url": "https://github.com/Redfireball04908/Ark-Launcher-V2"}])
 
     def play(self, ark_edition):
         if self.test_connection() == True:

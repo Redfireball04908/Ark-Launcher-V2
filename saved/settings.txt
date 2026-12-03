@@ -1,7 +1,7 @@
 steam_path=C:\Program Files (x86)\Steam\steam.exe
 ase_path=C:\Program Files (x86)\Steam\steamapps\common\ARK\ShooterGame\Binaries\Win64\ShooterGame.exe
 asa_path=C:\Program Files (x86)\Steam\steamapps\common\ARK Survival Ascended\ShooterGame\Binaries\Win64\ArkAscended.exe
-ase_playtime=70979
+ase_playtime=71005
 asa_playtime=8645
-ase_lastplayed=29.11.2026
+ase_lastplayed=03.12.2026
 asa_lastplayed=05.11.2026
