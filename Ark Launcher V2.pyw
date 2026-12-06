@@ -287,6 +287,32 @@ class AnimatedButton(ctk.CTkButton):
         self.button_released(0)
         self.cursor_out(0)
 
+class GuiAnimationTemplates:
+    def __init__(self):
+        self.slide_up_down_after_id = None
+
+    def slide_up(self, gui_component):
+        if self.slide_up_down_after_id is not None:
+            gui_component.after_cancel(self.slide_up_down_after_id)
+        else:
+            self.target_y = float(gui_component.place_info()["rely"]) - 0.01
+            self.old_y = float(gui_component.place_info()["rely"])
+
+        y = float(gui_component.place_info()["rely"])
+        if y > self.target_y:
+            gui_component.place(rely = y - 0.001)
+            self.slide_up_down_after_id = gui_component.after(5, lambda: self.slide_up(gui_component))
+                
+
+    def slide_down(self, gui_component):
+        if self.slide_up_down_after_id is not None:
+            gui_component.after_cancel(self.slide_up_down_after_id)
+
+        y = float(gui_component.place_info()["rely"])
+        if y < self.old_y:
+            gui_component.place(rely = y + 0.001)
+            self.slide_up_down_after_id = gui_component.after(5, lambda: self.slide_down(gui_component))
+
 class StartPage(ctk.CTkFrame):
     def __init__(self, master, width = 200, height = 200, corner_radius = None, border_width = None, bg_color = "transparent", fg_color = None, border_color = None, background_corner_colors = None, overwrite_preferred_drawing_method = None, random_theme_number = 1, **kwargs):
         super().__init__(master, width, height, corner_radius, border_width, bg_color, fg_color, border_color, background_corner_colors, overwrite_preferred_drawing_method, **kwargs)
@@ -342,6 +368,7 @@ class ArkFrame(ctk.CTkFrame):
         self.startbutton_fg_color = startbutton_fg_color
         self.startbutton_hover_color = startbutton_hover_color
         self.master_widget = master_widget
+        self.gui_animations_template = GuiAnimationTemplates()
 
         self.create_widgets()
         self.layout_widgets()
@@ -386,8 +413,16 @@ class ArkFrame(ctk.CTkFrame):
             self.master_widget.config_info_values_call(self.header_text)
             self.configure(border_color = "#1873FF")
 
-        self.image_label.bind("<Enter>", lambda e: self.configure(border_color = "#1A4893"))
-        self.image_label.bind("<Leave>", lambda e: self.configure(border_color = "#232C3B"))
+        def enter(e):
+            self.configure(border_color = "#1A4893")
+            self.gui_animations_template.slide_up(self)
+
+        def leave(e):
+            self.configure(border_color = "#232C3B")
+            self.gui_animations_template.slide_down(self)
+
+        self.image_label.bind("<Enter>", enter)
+        self.image_label.bind("<Leave>", leave)
         self.image_label.bind("<Button-1>", clicked)
         self.image_label.bind("<ButtonRelease-1>", lambda e: self.configure(border_color = "#1A4893"))
 
@@ -484,6 +519,7 @@ class QuickActionFrame(ctk.CTkFrame):
         self.header_text = header_text
         self.text = text
         self.command = command
+        self.gui_animation_template = GuiAnimationTemplates()
 
         self.create_widgets()
         self.layout_widgets()
@@ -504,9 +540,18 @@ class QuickActionFrame(ctk.CTkFrame):
         def clicked(e):
             self.configure(border_color = "#1873FF")
             self.command()
+
+        def enter(e):
+            self.configure(border_color = "#1A4893")
+            self.gui_animation_template.slide_up(self)
+
+        def leave(e):
+            self.configure(border_color = "#232C3B")
+            self.gui_animation_template.slide_down(self)
+
         for component in gui_components:
-            component.bind("<Enter>", lambda e: self.configure(border_color = "#1A4893"))
-            component.bind("<Leave>", lambda e: self.configure(border_color = "#232C3B"))
+            component.bind("<Enter>", enter)
+            component.bind("<Leave>", leave)
             component.bind("<Button-1>", clicked)
             component.bind("<ButtonRelease-1>", lambda e: self.configure(border_color = "#1A4893"))
 
