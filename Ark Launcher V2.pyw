@@ -9,8 +9,14 @@ from pathlib import Path #Um Pfade besser zu erkennen
 from datetime import date #Für das aktuelle Datum
 import random #Für zufällige Startbilder
 import webbrowser #Um Internetseiten zu öffnen
+import sys #Für die spätere .exe
 
-working_dir = Path(__file__).parent
+#Befehl zum Kompilieren mit pyinstaller: python -m PyInstaller --onefile --windowed --icon="C:\Users\Home\Documents\Visual Studio Code Projekte\Ark Launcher V2\images\icons\.ico\icon.ico" "C:\Users\Home\Documents\Visual Studio Code Projekte\Ark Launcher V2\Ark Launcher V2.pyw"
+
+if getattr(sys, "frozen", False): #Falls das .sys modul das attribut "frozen" auf True hat (wenn die Datei also als .exe ausgeführt wird) wird das working dir entsprechend angepasst um einen Fehler zu vermeiden. Das "false" wird zurückgegeben, wenn das "frozen" Attribut nicht vorhanden ist.
+    working_dir = Path(sys.executable).parent
+else:
+    working_dir = Path(__file__).parent
 
 class SettingsManager:
     def __init__(self):
@@ -146,7 +152,7 @@ class MainWindow(ctk.CTk):
         self.navigation_buttons_height = self.mainframe_height // 17
         self.icon_size = self.navigation_buttons_height // 2
 
-        self.random_theme_number = random.randint(1, 3)
+        self.random_theme_number = random.randint(1, 4)
 
         self.home_icon = ctk.CTkImage(dark_image = PIL.Image.open(fr"{working_dir}\images\icons\.png\home_icon.png"), light_image = PIL.Image.open(fr"{working_dir}\images\icons\.png\home_icon.png"), size = (self.icon_size, self.icon_size))
         self.settings_icon = ctk.CTkImage(dark_image = PIL.Image.open(fr"{working_dir}\images\icons\.png\settings_icon.png"), light_image = PIL.Image.open(fr"{working_dir}\images\icons\.png\settings_icon.png"), size = (self.icon_size, self.icon_size))
@@ -176,9 +182,9 @@ class MainWindow(ctk.CTk):
         self.start_page.place(relx = 0.5, rely = 0.5, anchor = "center")
 
     def randomize_images(self):
-        random_number = random.randint(1, 3)
+        random_number = random.randint(1, 4)
         while random_number == self.random_theme_number:
-            random_number = random_number = random.randint(1, 3)
+            random_number = random_number = random.randint(1, 4)
         self.random_theme_number = random_number
         self.titleimage.configure(dark_image = PIL.Image.open(fr"{working_dir}\images\main_menu\theme_{self.random_theme_number}\titleimage.png"), light_image = PIL.Image.open(fr"{working_dir}\images\main_menu\theme_{self.random_theme_number}\titleimage.png"))
         self.start_page.bg_image.configure(dark_image = PIL.Image.open(fr"{working_dir}\images\main_menu\theme_{self.random_theme_number}\start_page_bg.png"), light_image = PIL.Image.open(fr"{working_dir}\images\main_menu\theme_{self.random_theme_number}\start_page_bg.png"))
@@ -301,7 +307,7 @@ class GuiAnimationTemplates:
         y = float(gui_component.place_info()["rely"])
         if y > self.target_y:
             gui_component.place(rely = y - 0.001)
-            self.slide_up_down_after_id = gui_component.after(5, lambda: self.slide_up(gui_component))
+            self.slide_up_down_after_id = gui_component.after(6, lambda: self.slide_up(gui_component))
                 
 
     def slide_down(self, gui_component):
@@ -311,7 +317,7 @@ class GuiAnimationTemplates:
         y = float(gui_component.place_info()["rely"])
         if y < self.old_y:
             gui_component.place(rely = y + 0.001)
-            self.slide_up_down_after_id = gui_component.after(5, lambda: self.slide_down(gui_component))
+            self.slide_up_down_after_id = gui_component.after(6, lambda: self.slide_down(gui_component))
 
 class StartPage(ctk.CTkFrame):
     def __init__(self, master, width = 200, height = 200, corner_radius = None, border_width = None, bg_color = "transparent", fg_color = None, border_color = None, background_corner_colors = None, overwrite_preferred_drawing_method = None, random_theme_number = 1, **kwargs):
@@ -339,7 +345,7 @@ class StartPage(ctk.CTkFrame):
         self.quick_actions_text = ctk.CTkButton(self, text = "Quick Actions", font=("Arial", 15, "bold"), width = 0, fg_color = "#111924", hover = False)
         self.open_game_folder = QuickActionFrame(self, width = self.quick_actions_size, height = self.quick_actions_size, fg_color = "#111924", border_width = 2, border_color = "#232C3B", header_text = "Spielordner" + "\n" + "öffnen", text = "öffnet den" + "\n" + "Spielordner von " + "\n" + "ASE oder ASA", imagepath = r"\images\icons\.png\folder_icon.png", command = lambda: ArkSelectionWindow(lambda: os.startfile(ase_path.removesuffix(r"\ShooterGame\Binaries\Win64\ShooterGame.exe")), lambda: os.startfile(asa_path.removesuffix(r"\ShooterGame\Binaries\Win64\ArkAscended.exe"))))
         self.open_dododex = QuickActionFrame(self, width = self.quick_actions_size, height = self.quick_actions_size, fg_color = "#111924", border_width = 2, border_color = "#232C3B", header_text = "Dododex", text = "öffnet die" + "\n" + "Dododex Webseite", imagepath = r"\images\icons\.png\dododex_icon.png", command = lambda: AcceptWindow("Externe Webseite öffnen", "Möchtest du die Dododex-" + "\n" + "Seite im Browser öffnen?", self.quick_actions.open_dododex))
-        self.open_savegames = QuickActionFrame(self, width = self.quick_actions_size, height = self.quick_actions_size, fg_color = "#111924", border_width = 2, border_color = "#232C3B", header_text = "Spielstände", text = "öffnet den" + "\n" + "Spielstandmanager" + "\n" + "für Ark", imagepath = r"\images\icons\.png\saves_icon.png")
+        #self.open_savegames = QuickActionFrame(self, width = self.quick_actions_size, height = self.quick_actions_size, fg_color = "#111924", border_width = 2, border_color = "#232C3B", header_text = "Spielstände", text = "öffnet den" + "\n" + "Spielstandmanager" + "\n" + "für Ark", imagepath = r"\images\icons\.png\saves_icon.png")
 
     def layout_widgets(self):
         self.bg_label.place(relx = 0.5, rely = 0.5, anchor = "center")
@@ -349,7 +355,7 @@ class StartPage(ctk.CTkFrame):
         self.quick_actions_text.place(relx = 0.073, rely = 0.67, anchor = "center")
         self.open_game_folder.place(relx = 0.08, rely = 0.8, anchor = "center")
         self.open_dododex.place(relx = 0.22, rely = 0.8, anchor = "center")
-        self.open_savegames.place(relx = 0.36, rely = 0.8, anchor = "center")
+        #self.open_savegames.place(relx = 0.36, rely = 0.8, anchor = "center")
 
     def config_info_values_call(self, ark_edition):
         if ark_edition == "Ark Survival Evolved":
@@ -583,17 +589,26 @@ class ArkOptionsWindow(ctk.CTkToplevel):
     def create_widgets(self):
         self.bgframe_width = self._current_width // 1.01
         self.bgframe_height = self._current_height // 1.01
-        self.tabframe_width = self.bgframe_width // 1.03
-        self.tabframe_height = self.bgframe_height // 1.03
+        # self.tabframe_width = self.bgframe_width // 1.03
+        # self.tabframe_height = self.bgframe_height // 1.03
+        # self.icon_size = self.tabframe_height // 25
+
+        # self.plus_icon = ctk.CTkImage(light_image = PIL.Image.open(fr"{working_dir}\images\icons\.png\plus_icon.png"), dark_image = PIL.Image.open(fr"{working_dir}\images\icons\.png\plus_icon.png"), size = (self.icon_size, self.icon_size))
 
         self.bgframe = ctk.CTkFrame(self, width = self.bgframe_width, height = self.bgframe_height, fg_color = "#0F1827")
-        self.tabframe = ctk.CTkTabview(self.bgframe, width = self.tabframe_width, height = self.tabframe_height, fg_color = "#111924", border_color = "#232C3B", border_width = 2, segmented_button_fg_color = "#111924", segmented_button_selected_color = "#1A4893", segmented_button_selected_hover_color = "#113063", segmented_button_unselected_color = "#232C3B", segmented_button_unselected_hover_color = "#1C2330", segmented_button_font = ("Arial", 15, "bold"))
-        self.tabframe.add("Allgemein")
-        self.tabframe.add("Spielstände")
+        self.work_in_progress = ctk.CTkLabel(self.bgframe, text = "Work in Progress", font = ("Arial", 30))
+        # self.tabframe = ctk.CTkTabview(self.bgframe, width = self.tabframe_width, height = self.tabframe_height, fg_color = "#111924", border_color = "#232C3B", border_width = 2, segmented_button_fg_color = "#111924", segmented_button_selected_color = "#1A4893", segmented_button_selected_hover_color = "#113063", segmented_button_unselected_color = "#232C3B", segmented_button_unselected_hover_color = "#1C2330", segmented_button_font = ("Arial", 15, "bold"))
+        # self.tabframe.add("Allgemein")
+        # self.tabframe.add("Spielstände")
+        # self.savegames_scrollframe = ctk.CTkFrame(self.tabframe.tab("Spielstände"), width = self.tabframe_width, height = self.tabframe_height)
+        # self.add_save_button = AnimatedButton(self.savegames_scrollframe, text = "Spielstand hinzufügen", fg_color = "#1A4893", hover_color = "#113063", image = self.plus_icon, width = self.icon_size, height = self.icon_size)
 
     def layout_widgets(self):
         self.bgframe.place(relx = 0.5, rely = 0.5, anchor = "center")
-        self.tabframe.place(relx = 0.5, rely = 0.5, anchor = "center")
+        self.work_in_progress.place(relx = 0.5, rely = 0.5, anchor = "center")
+        # self.tabframe.grid(row = 0, column = 0)
+        # self.savegames_scrollframe.grid(row = 0, column = 0) #SCHEISSDRECK
+        # self.add_save_button.grid(row = 0, column = 0)
 
 class ArkStarter:
     def __init__(self, timer_widget):
