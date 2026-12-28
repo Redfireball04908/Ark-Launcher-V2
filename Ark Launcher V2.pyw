@@ -13,7 +13,7 @@ import sys #Für die spätere .exe
 
 #Befehl zum Kompilieren mit pyinstaller: python -m PyInstaller --onefile --windowed --icon="C:\Users\Home\Documents\Visual Studio Code Projekte\Ark Launcher V2\images\icons\.ico\icon.ico" "C:\Users\Home\Documents\Visual Studio Code Projekte\Ark Launcher V2\Ark Launcher V2.pyw"
 
-if getattr(sys, "frozen", False): #Falls das .sys modul das attribut "frozen" auf True hat (wenn die Datei also als .exe ausgeführt wird) wird das working dir entsprechend angepasst um einen Fehler zu vermeiden. Das "false" wird zurückgegeben, wenn das "frozen" Attribut nicht vorhanden ist.
+if getattr(sys, "frozen", False): #Falls das .sys modul das attribut "frozen" auf True hat (wenn die Datei also als .exe ausgeführt wird) wird das working dir entsprechend angepasst um einen Fehler zu vermeiden. Das "False" wird zurückgegeben, wenn das "frozen" Attribut nicht vorhanden ist.
     working_dir = Path(sys.executable).parent
 else:
     working_dir = Path(__file__).parent
@@ -21,9 +21,9 @@ else:
 class SettingsManager:
     def __init__(self):
         self.read_settings()
-        self.get_ase_version()
         self.get_ase_beta()
         self.get_asa_beta()
+        self.get_ase_version()
 
     def read_settings(self):
         try:
@@ -65,13 +65,16 @@ class SettingsManager:
 
     def get_ase_version(self):
         global ase_version
-        try:
-            version_file = open(ase_path.removesuffix(r"ShooterGame\Binaries\Win64\ShooterGame.exe") + "version.txt", "r")
-            ase_version = version_file.readline().strip()
-            version_file.close()
-        except OSError:
-            ase_version = "Fehler"
-            self.ase_version_error = ErrorWindow("Fehler beim Auslesen der ASE Version." + "\n" + "Bitte überprüfe deinen ShooterGame.exe Pfad.")
+        if ase_installed:
+            try:
+                version_file = open(ase_path.removesuffix(r"ShooterGame\Binaries\Win64\ShooterGame.exe") + "version.txt", "r")
+                ase_version = version_file.readline().strip()
+                version_file.close()
+            except OSError:
+                ase_version = "Fehler"
+                self.ase_version_error = ErrorWindow("Fehler beim Auslesen der ASE Version." + "\n" + "Bitte überprüfe deinen ShooterGame.exe Pfad.")
+        else:
+            ase_version = "Nicht Installiert"
 
     def get_ase_beta(self):
         global ase_beta
@@ -585,6 +588,8 @@ class ArkOptionsWindow(ctk.CTkToplevel):
         self.resizable(width = False, height = False)
         self.iconbitmap(fr"{working_dir}\images\icons\.ico\icon.ico")
         self.title(f"Optionen ({self.ark_edition})")
+        self.rowconfigure(1, weight = 1)
+        self.columnconfigure(1, weight = 1)
 
     def create_widgets(self):
         self.bgframe_width = self._current_width // 1.01
@@ -604,7 +609,7 @@ class ArkOptionsWindow(ctk.CTkToplevel):
         # self.add_save_button = AnimatedButton(self.savegames_scrollframe, text = "Spielstand hinzufügen", fg_color = "#1A4893", hover_color = "#113063", image = self.plus_icon, width = self.icon_size, height = self.icon_size)
 
     def layout_widgets(self):
-        self.bgframe.place(relx = 0.5, rely = 0.5, anchor = "center")
+        self.bgframe.grid(row = 1, column = 1)
         self.work_in_progress.place(relx = 0.5, rely = 0.5, anchor = "center")
         # self.tabframe.grid(row = 0, column = 0)
         # self.savegames_scrollframe.grid(row = 0, column = 0) #SCHEISSDRECK
